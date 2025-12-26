@@ -1,0 +1,717 @@
+import React, { useState, useEffect, useRef } from 'react';
+import { BookOpen, Leaf, Brain, GraduationCap, Users, HelpCircle, Volume2, VolumeX, Instagram, Linkedin, Twitter, Zap } from 'lucide-react';
+
+const FlightDeckChronicle = () => {
+  const [scrollProgress, setScrollProgress] = useState(0);
+  const [soundEnabled, setSoundEnabled] = useState(false);
+  const [hasStarted, setHasStarted] = useState(false);
+  const containerRef = useRef(null);
+
+  useEffect(() => {
+    if (!hasStarted) return;
+
+    const handleScroll = () => {
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const progress = Math.min(Math.max(scrollTop / docHeight, 0), 1);
+      setScrollProgress(progress);
+    };
+
+    window.addEventListener('scroll', handleScroll);
+    handleScroll();
+    
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, [hasStarted]);
+
+  const startJourney = () => {
+    setHasStarted(true);
+    setTimeout(() => {
+      window.scrollTo({ top: 100, behavior: 'smooth' });
+    }, 500);
+  };
+
+  // Calculate flight phases based on scroll
+  const getFlightPhase = () => {
+    if (scrollProgress < 0.05) return 'preflight';
+    if (scrollProgress < 0.12) return 'taxi';
+    if (scrollProgress < 0.18) return 'takeoff';
+    if (scrollProgress < 0.3) return 'storm';
+    if (scrollProgress < 0.55) return 'cruise';
+    if (scrollProgress < 0.7) return 'descent';
+    if (scrollProgress < 0.85) return 'landing';
+    if (scrollProgress < 0.95) return 'gate';
+    return 'final';
+  };
+
+  // Calculate aircraft position based on scroll
+  const getAircraftTransform = () => {
+    const progress = scrollProgress;
+    
+    // X position (horizontal movement across screen)
+    let x = 10 + (progress * 85);
+    
+    // Y position (altitude - goes up then down)
+    let y;
+    if (progress < 0.18) {
+      // Takeoff - rising from ground
+      y = 70 - (progress / 0.18) * 50;
+    } else if (progress < 0.55) {
+      // Cruise - high altitude
+      y = 20;
+    } else if (progress < 0.85) {
+      // Descent - coming back down
+      y = 20 + ((progress - 0.55) / 0.3) * 50;
+    } else {
+      // Landing and taxi
+      y = 70;
+    }
+    
+    // Rotation (banking and pitch)
+    let rotation;
+    if (progress < 0.12) {
+      rotation = 0; // Taxi - level
+    } else if (progress < 0.18) {
+      rotation = -25; // Takeoff - nose up
+    } else if (progress < 0.3) {
+      rotation = -15 + Math.sin(progress * 50) * 5; // Storm - turbulence
+    } else if (progress < 0.55) {
+      rotation = 0; // Cruise - level
+    } else if (progress < 0.7) {
+      rotation = 10; // Descent - nose down
+    } else if (progress < 0.85) {
+      rotation = 15; // Final approach
+    } else {
+      rotation = 0; // Landed
+    }
+    
+    return { x, y, rotation };
+  };
+
+  const flightPhase = getFlightPhase();
+  const { x, y, rotation } = getAircraftTransform();
+  const showRunway = scrollProgress < 0.2 || scrollProgress > 0.65;
+
+  // Content for each phase
+  const getPhaseContent = () => {
+    if (scrollProgress < 0.05) return null;
+    
+    if (scrollProgress < 0.12) {
+      return {
+        title: 'TAXI TO RUNWAY',
+        subtitle: 'Medinipur • October 18th',
+        content: 'Born as a shy boy, focused only on books',
+        detail: 'Studied for fun and knowledge, never for career',
+        icon: BookOpen,
+        color: 'text-amber-400'
+      };
+    }
+    
+    if (scrollProgress < 0.18) {
+      return {
+        title: 'ROTATE • V1 • VR',
+        subtitle: 'After 12th Standard',
+        content: '300+ scientific names memorized in 8th grade',
+        detail: 'Medical School admission achieved',
+        icon: GraduationCap,
+        color: 'text-cyan-400'
+      };
+    }
+    
+    if (scrollProgress < 0.3) {
+      return {
+        title: 'SEVERE TURBULENCE',
+        subtitle: 'Medical College Rejection',
+        content: 'Document issues • Prepared again • Low rank',
+        detail: 'Dreams redirected - Life took an unexpected turn',
+        icon: Zap,
+        color: 'text-red-400'
+      };
+    }
+    
+    if (scrollProgress < 0.4) {
+      return {
+        title: 'BREAKING THROUGH CLOUDS',
+        subtitle: 'Dehradun • September 5th',
+        content: 'New chapter begins - Student of Agriculture',
+        detail: 'NEET attempt failed, but transformation started after June',
+        icon: Leaf,
+        color: 'text-green-400'
+      };
+    }
+    
+    if (scrollProgress < 0.55) {
+      return {
+        title: 'CRUISE ALTITUDE',
+        subtitle: 'Multi-Domain Exploration',
+        content: 'Quantum Mechanics • Ethical Hacking • Cryptography',
+        detail: 'Airbus A320 - Childhood dream awakened',
+        icon: Brain,
+        color: 'text-purple-400'
+      };
+    }
+    
+    if (scrollProgress < 0.7) {
+      return {
+        title: 'DESCENT INITIATED',
+        subtitle: 'Masters in Agronomy • 2022',
+        content: 'Research, Studies, Publications',
+        detail: 'Met lifelong friends - Built expertise over 1.5 years',
+        icon: GraduationCap,
+        color: 'text-indigo-400'
+      };
+    }
+    
+    if (scrollProgress < 0.85) {
+      return {
+        title: 'FINAL APPROACH',
+        subtitle: 'Political Science Masters',
+        content: 'Second Masters - Integrating diverse knowledge',
+        detail: 'The journey continues to evolve',
+        icon: Users,
+        color: 'text-blue-400'
+      };
+    }
+    
+    if (scrollProgress < 0.95) {
+      return {
+        title: 'PARKING AT GATE',
+        subtitle: 'Present Day',
+        content: 'Consolidating experiences',
+        detail: 'Preparing for the next chapter',
+        icon: HelpCircle,
+        color: 'text-gray-400'
+      };
+    }
+    
+    return {
+      title: 'NEXT FLIGHT READY',
+      subtitle: 'Stay Connected',
+      content: 'The journey continues...',
+      detail: 'Let\'s see what is next in my life?',
+      icon: HelpCircle,
+      color: 'text-cyan-400'
+    };
+  };
+
+  const phaseContent = getPhaseContent();
+
+  if (!hasStarted) {
+    return (
+      <div className="fixed inset-0 bg-gradient-to-b from-gray-950 via-blue-950 to-black flex items-center justify-center overflow-hidden">
+        {/* Stars */}
+        {[...Array(100)].map((_, i) => (
+          <div
+            key={i}
+            className="absolute w-1 h-1 bg-white rounded-full animate-pulse"
+            style={{
+              top: `${Math.random() * 80}%`,
+              left: `${Math.random() * 100}%`,
+              animationDelay: `${Math.random() * 3}s`,
+              opacity: Math.random() * 0.7 + 0.3
+            }}
+          ></div>
+        ))}
+
+        {/* Main Display */}
+        <div className="relative z-10 text-center px-6">
+          <div className="border-4 border-cyan-500/30 rounded-lg p-12 backdrop-blur-sm bg-black/40 shadow-2xl max-w-3xl">
+            {/* Aircraft Icon */}
+            <div className="mb-8 relative">
+              <div className="absolute inset-0 bg-cyan-500/20 blur-3xl animate-pulse"></div>
+              <svg className="w-32 h-32 mx-auto relative" viewBox="0 0 200 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                {/* Aircraft body */}
+                <path d="M30 50 L170 50 L180 45 L180 55 Z" fill="#00D9FF" className="animate-pulse"/>
+                {/* Wings */}
+                <path d="M80 50 L80 30 L120 30 L120 50" fill="#00D9FF" opacity="0.8"/>
+                <path d="M80 50 L80 70 L120 70 L120 50" fill="#00D9FF" opacity="0.8"/>
+                {/* Tail */}
+                <path d="M30 50 L30 30 L45 40 Z" fill="#00D9FF" opacity="0.9"/>
+                <path d="M30 50 L30 40 L20 45 Z" fill="#00D9FF" opacity="0.7"/>
+                {/* Windows */}
+                <circle cx="140" cy="50" r="3" fill="#FFF" opacity="0.8"/>
+                <circle cx="150" cy="50" r="3" fill="#FFF" opacity="0.8"/>
+                <circle cx="160" cy="50" r="3" fill="#FFF" opacity="0.8"/>
+              </svg>
+            </div>
+
+            {/* Title */}
+            <div className="mb-8">
+              <h1 className="text-7xl font-bold text-white mb-4 tracking-wider">
+                FLIGHT DECK
+              </h1>
+              <h2 className="text-4xl text-cyan-400 font-light tracking-widest">
+                CHRONICLE
+              </h2>
+              <p className="text-gray-400 mt-4 text-lg">A Journey Through Life's Airspace</p>
+            </div>
+
+            {/* Flight Info */}
+            <div className="grid grid-cols-3 gap-4 mb-8 text-sm font-mono">
+              <div className="bg-white/5 p-3 rounded">
+                <div className="text-gray-500 text-xs">ORIGIN</div>
+                <div className="text-white font-bold">MEDINIPUR</div>
+              </div>
+              <div className="bg-white/5 p-3 rounded">
+                <div className="text-gray-500 text-xs">AIRCRAFT</div>
+                <div className="text-cyan-400 font-bold">A320-200</div>
+              </div>
+              <div className="bg-white/5 p-3 rounded">
+                <div className="text-gray-500 text-xs">DESTINATION</div>
+                <div className="text-orange-400 font-bold">UNKNOWN</div>
+              </div>
+            </div>
+
+            {/* Start Button */}
+            <button
+              onClick={startJourney}
+              className="group relative px-16 py-5 bg-gradient-to-r from-orange-600 to-red-600 text-white text-2xl font-bold rounded-lg overflow-hidden transform transition-all hover:scale-105 hover:shadow-2xl hover:shadow-orange-500/50"
+            >
+              <span className="relative z-10 flex items-center gap-3 justify-center">
+                START ENGINES
+              </span>
+              <div className="absolute inset-0 bg-gradient-to-r from-orange-500 to-red-500 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+            </button>
+
+            {/* System Status */}
+            <div className="grid grid-cols-3 gap-4 mt-8 text-xs font-mono text-cyan-400">
+              <div>ENG 1: <span className="text-orange-500">OFF</span></div>
+              <div>ENG 2: <span className="text-orange-500">OFF</span></div>
+              <div>APU: <span className="text-green-500">AVAIL</span></div>
+            </div>
+
+            {/* Sound Toggle */}
+            <button
+              onClick={() => setSoundEnabled(!soundEnabled)}
+              className="mt-6 text-gray-500 hover:text-cyan-400 transition-colors flex items-center gap-2 mx-auto text-sm"
+            >
+              {soundEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
+              <span>Sound: {soundEnabled ? 'ON' : 'OFF'}</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div ref={containerRef} className="relative bg-black">
+      {/* Scrollable content - creates the scroll area */}
+      <div style={{ height: '500vh' }}>
+        {/* Fixed viewport for animation */}
+        <div className="fixed inset-0 overflow-hidden">
+          {/* Sky Background - Changes with phase */}
+          <div className={`absolute inset-0 transition-all duration-1000 ${
+            flightPhase === 'storm' ? 'bg-gradient-to-b from-gray-900 via-slate-800 to-gray-900' :
+            flightPhase === 'cruise' ? 'bg-gradient-to-b from-blue-950 via-indigo-900 to-blue-950' :
+            (flightPhase === 'descent' || flightPhase === 'landing') ? 'bg-gradient-to-b from-orange-900 via-red-900 to-purple-900' :
+            (flightPhase === 'gate' || flightPhase === 'final') ? 'bg-gradient-to-b from-slate-900 via-gray-900 to-black' :
+            'bg-gradient-to-b from-slate-900 via-blue-950 to-slate-900'
+          }`}>
+            {/* Stars (visible during high altitude) */}
+            {(flightPhase === 'cruise' || flightPhase === 'descent' || flightPhase === 'storm') && [...Array(150)].map((_, i) => (
+              <div
+                key={i}
+                className="absolute w-1 h-1 bg-white rounded-full"
+                style={{
+                  top: `${Math.random() * 60}%`,
+                  left: `${Math.random() * 100}%`,
+                  animation: `twinkle ${Math.random() * 3 + 2}s ease-in-out infinite`,
+                  animationDelay: `${Math.random() * 3}s`,
+                  opacity: Math.random() * 0.8 + 0.2
+                }}
+              ></div>
+            ))}
+
+            {/* Storm Effects */}
+            {flightPhase === 'storm' && (
+              <>
+                {/* Lightning */}
+                <div className="absolute inset-0 animate-pulse" style={{
+                  animation: 'lightning 4s ease-in-out infinite',
+                  background: 'radial-gradient(circle, rgba(255,255,255,0.3) 0%, transparent 70%)'
+                }}></div>
+                
+                {/* Rain */}
+                {[...Array(100)].map((_, i) => (
+                  <div
+                    key={i}
+                    className="absolute w-px bg-white/30"
+                    style={{
+                      left: `${Math.random() * 100}%`,
+                      top: '-10%',
+                      height: `${Math.random() * 30 + 20}px`,
+                      animation: `rain ${Math.random() * 0.5 + 0.3}s linear infinite`,
+                      animationDelay: `${Math.random() * 2}s`
+                    }}
+                  ></div>
+                ))}
+                
+                {/* Storm Clouds */}
+                {[...Array(10)].map((_, i) => (
+                  <div
+                    key={i}
+                    className="absolute bg-gray-800/60 rounded-full blur-3xl"
+                    style={{
+                      width: `${Math.random() * 300 + 200}px`,
+                      height: `${Math.random() * 150 + 100}px`,
+                      top: `${Math.random() * 60}%`,
+                      left: `${Math.random() * 100}%`,
+                      animation: `float ${Math.random() * 10 + 10}s ease-in-out infinite`,
+                      animationDelay: `${Math.random() * 5}s`
+                    }}
+                  ></div>
+                ))}
+              </>
+            )}
+
+            {/* Normal Clouds */}
+            {(flightPhase === 'takeoff' || flightPhase === 'cruise' || flightPhase === 'descent') && (
+              <>
+                {[...Array(15)].map((_, i) => (
+                  <div
+                    key={i}
+                    className="absolute bg-white/10 rounded-full blur-2xl"
+                    style={{
+                      width: `${Math.random() * 200 + 150}px`,
+                      height: `${Math.random() * 100 + 80}px`,
+                      top: `${Math.random() * 70 + 10}%`,
+                      left: `${(i * 7) % 100}%`,
+                      animation: `float ${Math.random() * 20 + 20}s ease-in-out infinite`,
+                      animationDelay: `${Math.random() * 5}s`
+                    }}
+                  ></div>
+                ))}
+              </>
+            )}
+
+            {/* Runway - Only visible during ground operations */}
+            {showRunway && (
+              <div 
+                className="absolute bottom-0 left-0 right-0 transition-opacity duration-1000"
+                style={{
+                  opacity: scrollProgress < 0.2 ? 1 - (scrollProgress / 0.2) * 0.5 : 
+                           scrollProgress > 0.8 ? (scrollProgress - 0.8) / 0.2 : 0
+                }}
+              >
+                {/* Ground */}
+                <div className="absolute bottom-0 left-0 right-0 h-1/3 bg-gradient-to-t from-green-950 via-emerald-900 to-transparent"></div>
+                
+                {/* Runway */}
+                <div className="absolute bottom-0 left-0 right-0 h-32 bg-gray-800/70">
+                  {/* Centerline markings */}
+                  {[...Array(30)].map((_, i) => (
+                    <div
+                      key={i}
+                      className="absolute w-12 h-2 bg-white"
+                      style={{
+                        left: `${i * 3.5}%`,
+                        top: '50%',
+                        transform: 'translateY(-50%)'
+                      }}
+                    ></div>
+                  ))}
+                  
+                  {/* Runway edge lights */}
+                  {[...Array(50)].map((_, i) => (
+                    <div
+                      key={i}
+                      className="absolute w-2 h-2 rounded-full animate-pulse"
+                      style={{
+                        left: `${i * 2}%`,
+                        top: i % 2 === 0 ? '10%' : '90%',
+                        backgroundColor: i % 3 === 0 ? '#FF8C00' : '#FFA500',
+                        animationDelay: `${i * 0.05}s`
+                      }}
+                    ></div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Aircraft - Side view with proper scaling */}
+          <div
+            className="absolute transition-all duration-700 ease-out z-20"
+            style={{
+              left: `${x}%`,
+              top: `${y}%`,
+              transform: `translate(-50%, -50%) rotate(${rotation}deg) scale(${flightPhase === 'cruise' ? 1.3 : flightPhase === 'storm' ? 1.1 : 1})`,
+            }}
+          >
+            <div className="relative">
+              {/* Aircraft glow */}
+              <div className={`absolute inset-0 blur-2xl rounded-full transition-all ${
+                flightPhase === 'storm' ? 'bg-red-400/40' : 'bg-cyan-400/30'
+              } animate-pulse`}></div>
+              
+              {/* Main aircraft SVG - Side view */}
+              <svg className="w-24 h-24 relative" viewBox="0 0 240 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                {/* Fuselage */}
+                <ellipse cx="120" cy="60" rx="100" ry="18" fill="#E0E0E0"/>
+                <ellipse cx="120" cy="60" rx="95" ry="15" fill="#F5F5F5"/>
+                
+                {/* Cockpit */}
+                <path d="M200 60 Q215 55 220 60 Q215 65 200 60" fill="#87CEEB" opacity="0.7"/>
+                <circle cx="210" cy="60" r="3" fill="#333" opacity="0.3"/>
+                
+                {/* Wings */}
+                <path d="M120 60 L120 25 L160 30 L165 50 Z" fill="#D0D0D0"/>
+                <path d="M120 60 L120 25 L160 30 L165 50 Z" fill="#E8E8E8" opacity="0.8"/>
+                
+                {/* Tail fin */}
+                <path d="M30 60 L25 30 L45 55 Z" fill="#D0D0D0"/>
+                <path d="M30 60 L25 30 L45 55 Z" fill="#E8E8E8" opacity="0.8"/>
+                
+                {/* Horizontal stabilizer */}
+                <path d="M35 60 L25 60 L30 50 L40 55 Z" fill="#C0C0C0"/>
+                
+                {/* Engine under wing */}
+                <ellipse cx="140" cy="52" rx="15" ry="8" fill="#A0A0A0"/>
+                <ellipse cx="140" cy="52" rx="12" ry="6" fill="#666"/>
+                <ellipse cx="140" cy="52" rx="8" ry="4" fill="#333"/>
+                
+                {/* Windows */}
+                {[...Array(12)].map((_, i) => (
+                  <circle 
+                    key={i} 
+                    cx={190 - i * 12} 
+                    cy="60" 
+                    r="2.5" 
+                    fill="#87CEEB" 
+                    opacity="0.6"
+                  />
+                ))}
+                
+                {/* Registration */}
+                <text x="80" y="70" fill="#333" fontSize="8" opacity="0.4">A320-200</text>
+              </svg>
+              
+              {/* Contrails during cruise */}
+              {flightPhase === 'cruise' && (
+                <>
+                  <div className="absolute right-full top-1/3 w-48 h-1 bg-gradient-to-l from-white/40 to-transparent blur-sm"></div>
+                  <div className="absolute right-full top-2/3 w-48 h-1 bg-gradient-to-l from-white/30 to-transparent blur-sm"></div>
+                </>
+              )}
+              
+              {/* Engine glow during takeoff */}
+              {(flightPhase === 'takeoff' || flightPhase === 'taxi') && (
+                <div className="absolute left-1/3 top-1/2 w-8 h-3 bg-orange-500 blur-md opacity-70 rounded-full"></div>
+              )}
+            </div>
+          </div>
+
+          {/* HUD Display - Repositioned to sides based on aircraft position */}
+          {phaseContent && (
+            <div 
+              className={`absolute z-30 text-center px-6 transition-all duration-700 ${
+                x < 50 
+                  ? 'right-8 top-1/4 text-right max-w-md' 
+                  : 'left-8 top-1/4 text-left max-w-md'
+              }`}
+            >
+              <div 
+                className="backdrop-blur-lg bg-black/70 border-2 border-cyan-500/40 rounded-xl p-6 shadow-2xl transition-all duration-500 hover:border-cyan-400/60 hover:bg-black/80"
+                style={{
+                  animation: 'slideIn 0.8s ease-out'
+                }}
+              >
+                <div className={`text-3xl md:text-4xl font-bold mb-2 ${phaseContent.color} transition-colors duration-500`}>
+                  {phaseContent.title}
+                </div>
+                <div className="text-lg md:text-xl text-white/90 mb-3 font-semibold">{phaseContent.subtitle}</div>
+                <div className="text-sm md:text-base text-white/80 mb-2">{phaseContent.content}</div>
+                <div className="text-xs md:text-sm text-white/60">{phaseContent.detail}</div>
+              </div>
+            </div>
+          )}
+
+          {/* Cruise Phase - Knowledge Cards - Repositioned to bottom */}
+          {flightPhase === 'cruise' && scrollProgress > 0.35 && scrollProgress < 0.53 && (
+            <div className="absolute bottom-8 left-0 right-0 flex items-end justify-center z-25 px-6">
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-3 max-w-6xl">
+                {[
+                  { title: 'Quantum Mechanics', icon: '⚛️', desc: 'Quantum cryptography exploration' },
+                  { title: 'Ethical Hacking', icon: '🔐', desc: 'Cybersecurity deep dive' },
+                  { title: 'Airbus A320', icon: '✈️', desc: 'Every system mastered during COVID' },
+                  { title: 'Deep Learning', icon: '🧠', desc: 'AI and neural networks' },
+                  { title: 'Remote Sensing', icon: '🛰️', desc: 'Agricultural technology' },
+                  { title: 'FCOM Mastery', icon: '📚', desc: 'Flight Crew Operating Manual' }
+                ].map((topic, i) => (
+                  <div
+                    key={i}
+                    className="backdrop-blur-lg bg-white/10 border-2 border-cyan-500/40 rounded-lg p-4 hover:scale-105 hover:bg-white/20 hover:border-cyan-400/60 transition-all cursor-pointer"
+                    style={{
+                      animation: `floatIn 0.8s ease-out ${i * 0.15}s both`
+                    }}
+                  >
+                    <div className="text-3xl mb-2">{topic.icon}</div>
+                    <div className="text-base md:text-lg font-bold text-white mb-1">{topic.title}</div>
+                    <div className="text-xs md:text-sm text-white/70">{topic.desc}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Storm Phase - Rejection Messages - Repositioned to top corners */}
+          {flightPhase === 'storm' && (
+            <div className="absolute top-8 left-8 right-8 z-25 px-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-4xl mx-auto">
+                {[
+                  '⚠️ Document Issues',
+                  '⚠️ NEET Preparation',
+                  '⚠️ Low Rank',
+                  '⚠️ Dreams Redirected'
+                ].map((msg, i) => (
+                  <div
+                    key={i}
+                    className="backdrop-blur-lg bg-red-900/50 border-2 border-red-500/70 rounded-lg p-4 text-center text-white text-lg md:text-xl font-bold shadow-2xl"
+                    style={{
+                      animation: `shake 0.6s ease-in-out ${i * 0.3}s both`
+                    }}
+                  >
+                    {msg}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Final Phase - Social Links */}
+          {flightPhase === 'final' && (
+            <div className="absolute inset-0 flex items-center justify-center z-30 px-6">
+              <div className="backdrop-blur-md bg-black/80 border border-cyan-500/30 rounded-2xl p-12 max-w-2xl text-center">
+                <svg className="w-20 h-20 mx-auto mb-6" viewBox="0 0 240 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <ellipse cx="120" cy="60" rx="100" ry="18" fill="#00D9FF" className="animate-pulse"/>
+                  <path d="M120 60 L120 25 L160 30 L165 50 Z" fill="#00D9FF" opacity="0.8"/>
+                  <path d="M30 60 L25 30 L45 55 Z" fill="#00D9FF" opacity="0.9"/>
+                </svg>
+                
+                <h2 className="text-5xl font-bold text-white mb-4">NEXT FLIGHT DEPARTING SOON</h2>
+                <p className="text-2xl text-cyan-400 mb-8">Stay Connected for the Journey</p>
+                
+                <div className="flex justify-center gap-8 mb-8">
+                  <a href="https://instagram.com/yourhandle" target="_blank" rel="noopener noreferrer" 
+                    className="group flex flex-col items-center gap-3 hover:scale-110 transition-all">
+                    <div className="bg-gradient-to-br from-purple-500 to-pink-500 p-5 rounded-full group-hover:shadow-2xl group-hover:shadow-pink-500/50 transition-all">
+                      <Instagram className="w-8 h-8 text-white" />
+                    </div>
+                    <span className="text-white/70 group-hover:text-white transition-colors">Instagram</span>
+                  </a>
+                  
+                  <a href="https://linkedin.com/in/yourhandle" target="_blank" rel="noopener noreferrer"
+                    className="group flex flex-col items-center gap-3 hover:scale-110 transition-all">
+                    <div className="bg-gradient-to-br from-blue-500 to-blue-700 p-5 rounded-full group-hover:shadow-2xl group-hover:shadow-blue-500/50 transition-all">
+                      <Linkedin className="w-8 h-8 text-white" />
+                    </div>
+                    <span className="text-white/70 group-hover:text-white transition-colors">LinkedIn</span>
+                  </a>
+                  
+                  <a href="https://twitter.com/yourhandle" target="_blank" rel="noopener noreferrer"
+                    className="group flex flex-col items-center gap-3 hover:scale-110 transition-all">
+                    <div className="bg-gradient-to-br from-sky-400 to-blue-500 p-5 rounded-full group-hover:shadow-2xl group-hover:shadow-sky-500/50 transition-all">
+                      <Twitter className="w-8 h-8 text-white" />
+                    </div>
+                    <span className="text-white/70 group-hover:text-white transition-colors">X (Twitter)</span>
+                  </a>
+                </div>
+
+                <p className="text-gray-400 text-sm">The journey continues... destination unknown 🚀</p>
+              </div>
+            </div>
+          )}
+
+          {/* Flight Data Display - Bottom Left */}
+          <div className="absolute bottom-6 left-6 z-40 font-mono text-sm">
+            <div className="backdrop-blur-md bg-black/60 border border-cyan-500/30 rounded-lg p-4 space-y-2">
+              <div className="text-cyan-400">PHASE: <span className="text-white font-bold">{flightPhase.toUpperCase()}</span></div>
+              <div className="text-cyan-400">ALT: <span className="text-white">{Math.round((100 - y) * 100)} FT</span></div>
+              <div className="text-cyan-400">HDG: <span className="text-white">{Math.round((rotation + 360) % 360)}°</span></div>
+              <div className="text-cyan-400">PROGRESS: <span className="text-white">{Math.round(scrollProgress * 100)}%</span></div>
+            </div>
+          </div>
+
+          {/* Scroll Progress Indicator - Right Side */}
+          <div className="absolute right-8 top-1/2 transform -translate-y-1/2 z-40">
+            <div className="w-2 h-64 bg-gray-800/50 rounded-full overflow-hidden backdrop-blur-sm">
+              <div 
+                className="w-full bg-gradient-to-b from-cyan-400 to-blue-500 transition-all duration-300 rounded-full"
+                style={{ height: `${scrollProgress * 100}%` }}
+              ></div>
+            </div>
+            <div className="text-cyan-400 text-xs font-mono mt-2 text-center">{Math.round(scrollProgress * 100)}%</div>
+          </div>
+
+          {/* Sound Toggle - Top Right */}
+          <button
+            onClick={() => setSoundEnabled(!soundEnabled)}
+            className="absolute top-6 right-6 z-40 backdrop-blur-md bg-black/60 border border-cyan-500/30 rounded-lg p-3 hover:bg-black/80 transition-all"
+          >
+            {soundEnabled ? <Volume2 className="w-5 h-5 text-cyan-400" /> : <VolumeX className="w-5 h-5 text-gray-400" />}
+          </button>
+
+          {/* Scroll Instruction */}
+          {scrollProgress < 0.02 && (
+            <div className="absolute bottom-20 left-1/2 transform -translate-x-1/2 z-30 text-center animate-bounce">
+              <div className="text-cyan-400 text-sm font-mono mb-2">SCROLL TO FLY</div>
+              <div className="text-white text-2xl">↓</div>
+            </div>
+          )}
+        </div>
+      </div>
+
+      <style jsx>{`
+        @keyframes twinkle {
+          0%, 100% { opacity: 0.3; }
+          50% { opacity: 1; }
+        }
+        
+        @keyframes lightning {
+          0%, 90%, 100% { opacity: 0; }
+          92%, 94%, 96% { opacity: 0.4; }
+        }
+        
+        @keyframes rain {
+          from { transform: translateY(-100px); }
+          to { transform: translateY(100vh); }
+        }
+        
+        @keyframes float {
+          0%, 100% { transform: translate(0, 0); }
+          50% { transform: translate(30px, -20px); }
+        }
+        
+        @keyframes slideIn {
+          from { 
+            opacity: 0; 
+            transform: translateX(-30px); 
+          }
+          to { 
+            opacity: 1; 
+            transform: translateX(0); 
+          }
+        }
+        
+        @keyframes floatIn {
+          from {
+            opacity: 0;
+            transform: translateY(50px) scale(0.9);
+          }
+          to {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+          }
+        }
+        
+        @keyframes shake {
+          0%, 100% { transform: translateX(0) scale(1); }
+          10%, 30%, 50%, 70%, 90% { transform: translateX(-10px) scale(1.02); }
+          20%, 40%, 60%, 80% { transform: translateX(10px) scale(0.98); }
+        }
+      `}</style>
+    </div>
+  );
+};
+
+export default FlightDeckChronicle;
